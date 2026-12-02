@@ -4,6 +4,16 @@
 
 FROM public.ecr.aws/docker/library/ruby:2.7.8-slim-bullseye
 
+# Debian 11 (bullseye) is end of life and its packages moved to archive.debian.org;
+# deb.debian.org still serves the index but returns 404 for the package files.
+RUN printf '%s\n' \
+      'deb http://archive.debian.org/debian bullseye main' \
+      'deb http://archive.debian.org/debian bullseye-updates main' \
+      'deb http://archive.debian.org/debian-security bullseye-security main' \
+      > /etc/apt/sources.list \
+ && rm -f /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources \
+ && printf 'Acquire::Check-Valid-Until "false";\n' > /etc/apt/apt.conf.d/99archive
+
 RUN apt-get update -qq && apt-get install -y build-essential graphicsmagick-libmagick-dev-compat mariadb-client libmariadb-dev git imagemagick yarn python2 nodejs
 
 # Create the run user and group
